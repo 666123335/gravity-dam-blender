@@ -18,7 +18,7 @@ gravity-dam-blender/
 ├── shots_v7/                      # v7 有效建模过程截图（02坝体 / 04地形水面 / 06整体赋色）
 ├── renders/                       # Cycles 成品渲染图（v6_final 与 v7 三视角）
 ├── models/                        # .blend 工程文件（v6 / v7）
-├── assets/                        # 经 GitHub 开源仓库下载的 CC0 木纹 PBR 三件套（albedo/normal/roughness）
+├── assets/                        # CC0 素材：木纹PBR三件套、草地漫反射/法线贴图、蓝天日出HDRI环境
 └── papers/                        # 生成的论文 docx（v7）
 ```
 
@@ -28,8 +28,8 @@ gravity-dam-blender/
 2. 5 层倍频程分形噪声（FBM）对 2.5 m 间距规则网格做竖向位移，生成河谷下凹、两侧山体环抱的起伏地形，坝体投影区压平至基岩并平滑过渡；
 3. 布置半透明（α=0.86、透射 0.2）低粗糙度反射水面，表达 45 m 蓄水位上游水库与下游河道，映出坝体与林木倒影；
 4. **内置圆柱图元树干＋三层递减内置圆锥图元**程序化生成 120 棵针叶松树，沿两侧坝肩缓坡（|y|∈[38,96]）随机散布；
-5. 双层噪声混凝土 PBR：噪声1（Scale 4.5）控 0.38→0.80 颜色斑驳并驱动 Bump，噪声2（Scale 20）控 0.78→0.95 粗糙度；坝顶木质甲板接入 GitHub 开源仓库 CC0 木纹 PBR 三件套（albedo/normal/roughness）；
-6. HOSEK-WILKIE 天空天光＋暖白平行主光（SUN 3.5）＋柔光补光（AREA 900）；Cycles OPTIX，512 采样、OpenImageDenoise 降噪、AgX（Medium High Contrast）、1920×1080；
+5. 双层噪声混凝土 PBR：噪声1（Scale 4.5）控 0.38→0.80 颜色斑驳并驱动 Bump，噪声2（Scale 20）控 0.78→0.95 粗糙度；坝顶木质甲板接入 CC0 木纹 PBR 三件套（albedo/normal/roughness）；环抱地形平铺草地漫反射＋法线贴图（22 倍重复）；
+6. 蓝天日出 HDRI（blouberg_sunrise_2_1k.hdr）经 ShaderNodeTexEnvironment 接入世界背景，提供天空渐变、日照方向与环境反射，辅以暖白平行主光（SUN 3.5）＋柔光补光（AREA 900）；Cycles OPTIX，512 采样、OpenImageDenoise 降噪、AgX（Medium High Contrast）、1920×1080；
 7. 三视角输出：高空斜俯全景、上游迎水面正视、下游背水俯视。
 
 ## 主要几何参数
@@ -57,7 +57,7 @@ gravity-dam-blender/
 ## 说明
 
 - 本模型为课堂教学与方案表达的形体示意，未包含坝内廊道、启闭设备、详细消能工与钢筋构造，也未做抗滑稳定与应力验算；
-- 混凝土主体为程序化噪声而非真实扫描贴图，未接入 HDRI 环境与扫描地形；木纹素材为 CC0 开源 PBR；
+- 混凝土主体为程序化噪声而非真实扫描贴图，针叶树为低模几何、未使用扫描地形；已接入草地贴图、蓝天 HDRI 环境与木纹 CC0 PBR；
 - 渲染成品图（PNG）、工程文件（.blend）、素材与论文 docx 为二进制，已随仓库附存。
 
 ## 参考
@@ -66,3 +66,4 @@ gravity-dam-blender/
 - 潘家铮. 重力坝设计[M]. 北京: 水利电力出版社, 1987.
 - Blender Foundation. Blender 5.3 Documentation. https://docs.blender.org/
 - 木纹 PBR 素材来源：playtex-ai/creator-playground（CC0）。
+- 草地漫反射/法线贴图与蓝天 HDRI 来源：mrdoob/three.js r160 示例库 examples/textures（经 gcore.jsdelivr.net 镜像下载）。

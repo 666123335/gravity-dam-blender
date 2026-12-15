@@ -157,6 +157,25 @@ def wood_mat():
     m.diffuse_color=(0.5,0.35,0.2,1.0)
     return m
 
+def grass_mat():
+    m=bpy.data.materials.new("MAT_Grass"); m.use_nodes=True
+    nt=m.node_tree; nodes=nt.nodes; links=nt.links; bsdf=bsdf_of(m)
+    tc=nodes.new('ShaderNodeTexCoord')
+    mp=nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(22,22,1)
+    links.new(tc.outputs['Generated'],mp.inputs['Vector'])
+    a=nodes.new('ShaderNodeTexImage')
+    a.image=bpy.data.images.load(os.path.join(ASSETS,'grasslight-big.jpg'),check_existing=True)
+    links.new(mp.outputs['Vector'],a.inputs['Vector'])
+    links.new(a.outputs['Color'],bsdf.inputs['Base Color'])
+    n=nodes.new('ShaderNodeTexImage')
+    n.image=bpy.data.images.load(os.path.join(ASSETS,'grasslight-big-nm.jpg'),check_existing=True)
+    links.new(mp.outputs['Vector'],n.inputs['Vector'])
+    nm=nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value=0.55
+    links.new(n.outputs['Color'],nm.inputs['Color']); links.new(nm.outputs['Normal'],bsdf.inputs['Normal'])
+    bsdf.inputs['Roughness'].default_value=0.92
+    m.diffuse_color=(0.18,0.32,0.12,1.0)
+    return m
+
 def noise_mat(name, c0, c1, scale, detail, bump, rough, metallic=0.0, alpha=1.0, transmission=0.0):
     m=bpy.data.materials.new(name); m.use_nodes=True
     nt=m.node_tree; nodes=nt.nodes; links=nt.links; bsdf=bsdf_of(m)
@@ -288,6 +307,7 @@ def s05_trees():
 def s06_materials():
     mc=concrete_mat(); mw=wood_mat()
     mtr=noise_mat("MAT_Rock",(0.18,0.19,0.10),(0.44,0.47,0.27),2.0,3.0,0.6,0.95)
+    mgr=grass_mat()
     mwater=noise_mat("MAT_Water",(0.06,0.24,0.50),(0.18,0.44,0.68),2.5,2.0,0.25,0.04,alpha=0.86,transmission=0.2)
     mg=simple_mat("MAT_Green",(0.10,0.34,0.10),0.85)
     mt=simple_mat("MAT_Trunk",(0.26,0.16,0.09),0.9)
@@ -295,7 +315,7 @@ def s06_materials():
     ma=simple_mat("MAT_Asphalt",(0.17,0.17,0.17),0.9)
     assign("SM_DamBody",mc); assign_prefix("SM_Pier_",mc); assign("SM_Wall",mc)
     assign_prefix("SM_Weir_",mc); assign("SM_Foundation",mc); assign("SM_Basin",mc)
-    assign("SM_House",mc); assign("SM_Appron",mtr); assign("SM_Terrain",mtr)
+    assign("SM_House",mc); assign("SM_Appron",mtr); assign("SM_Terrain",mgr)
     assign("SM_Reservoir",mwater); assign("SM_Downstream",mwater)
     assign_prefix("_c",mg); assign_prefix("_tr",mt)
     assign_prefix("SM_Post_",mm); assign_prefix("SM_Rail_",mm); assign_prefix("SM_Gate_",mm)
@@ -315,10 +335,9 @@ def s07_lights():
     sc.world.use_nodes=True
     wtn=sc.world.node_tree.nodes; wtl=sc.world.node_tree.links
     bg=next(n for n in wtn if n.type=='BACKGROUND')
-    sky=wtn.new('ShaderNodeTexSky'); sky.sky_type='HOSEK_WILKIE'
-    try: sky.sun_elevation=math.radians(38); sky.sun_rotation=math.radians(-35)
-    except Exception: pass
-    wtl.new(sky.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=1.4
+    env=wtn.new('ShaderNodeTexEnvironment')
+    env.image=bpy.data.images.load(os.path.join(ASSETS,'blouberg_sunrise_2_1k.hdr'),check_existing=True)
+    wtl.new(env.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=0.85
     use_cam("CamWide"); shot("07_lights.png")
 
 def s08_render():
