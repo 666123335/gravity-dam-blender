@@ -2,6 +2,16 @@
 
 基于开源三维软件 Blender 5.3 的混凝土重力坝（坝高60 m）程序化三维建模与场景可视化工程。全部形体、地形、水面、植被与材质均以纯程序化方式生成，不依赖外部贴图、HDRI 或扫描模型，使用 Cycles OPTIX GPU 加速渲染。
 
+## 目录结构
+
+```
+gravity-dam-blender/
+├── README.md
+└── scripts/
+    ├── build_dam_v6.py        # Blender 建模脚本（断面拉伸坝体＋FBM地形＋水面＋针叶树＋PBR材质＋布光＋渲染）
+    └── generate_paper_v6.py  # 论文 docx 生成脚本（python-docx，含三线表与插图）
+```
+
 ## 技术路线
 
 1. 断面拉伸法绘制梯形设计断面，沿坝轴线挤出成体，补充溢流闸墩、钢闸门、溢流堰、坝顶道路、防浪墙、防护栏杆、消力池与护坦；
@@ -26,15 +36,15 @@
 
 ## 运行方式
 
-- 安装 Blender 5.3（需 NVIDIA GPU 以启用 OPTIX）；
-- 以 `--python build_dam_v6.py` 方式在 Blender 中运行建模脚本，自动分阶段建模、抓取过程截图并渲染成品；
-- 论文由 `generate_paper_v6.py`（python-docx）生成。
+- 安装 Blender 5.3（需 NVIDIA GPU 以启用 OPTIX），Python 环境安装 `python-docx`；
+- 建模：以 `--python scripts/build_dam_v6.py` 方式在 Blender 中运行，自动分阶段建模、抓取过程截图并渲染成品；
+- 论文：先完成建模与渲染，再运行 `python scripts/generate_paper_v6.py`（依赖 shots_v6/ 过程图与 renders/ 成品图），生成 docx。
 
 ## 说明
 
 - 本模型为课堂教学与方案表达的形体示意，未包含坝内廊道、启闭设备、详细消能工与钢筋构造，也未做抗滑稳定与应力验算；
 - 受本机网络环境限制，未接入外部真实 PBR 贴图、HDRI 与扫描地形，全部为程序化生成；
-- 建模脚本、渲染成品图与论文 docx 随工程本地附存。
+- 渲染成品图（PNG）、工程文件（.blend）与论文 docx 为二进制，随工程本地附存，未纳入本仓库文本通道。
 
 ## 参考
 
